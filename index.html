@@ -1,590 +1,690 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cadencia · Running y deportes de resistencia</title>
-  <meta name="description" content="Running, trail, ciclismo y triatlón. Noticias, calendario de carreras y equipamiento de nuestra marca.">
-  <style>
-    /* ===== Cadencia · Running y deportes de resistencia ===== */
-    :root {
-      --bg: #faf5ec;
-      --surface: #f2e8d8;
-      --ink: #2b211b;
-      --muted: #7a6a5d;
-      --rust: #b5481f;
-      --ochre: #d89b2b;
-      --olive: #6b6f2f;
-      --brown: #4a2f22;
-      --line: #e3d6c1;
-      --radius: 14px;
-      --max: 1120px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de juegos</title>
+<style>
+:root{
+  --bg:#f6f3ee; --fg:#2b2b2b; --muted:#8a847a; --card:#fffdf9; --line:#d9d3c8;
+  --accent:#3d6b5e; --accent-soft:#e3ede9; --bad:#c0493b; --bad-soft:#f6dcd8; --good:#3d6b5e;
+  --red:#c0392b; --block:#2f2f2f;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1b1c1e; --fg:#e8e6e1; --muted:#8f8b84; --card:#25272a; --line:#3a3d41;
+    --accent:#7fb7a4; --accent-soft:#2c3a36; --bad:#e8705f; --bad-soft:#4a2b27; --good:#7fb7a4;
+    --red:#ef6b5b; --block:#0f0f10;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+header{max-width:900px;margin:0 auto;padding:28px 16px 8px;text-align:center}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:2rem;margin:0 0 16px;letter-spacing:.02em}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--accent)}
+nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:16px}
+.msg{min-height:1.5em;text-align:center;color:var(--good);font-weight:600;margin:8px 0}
+.hint{color:var(--muted);font-size:.9rem;text-align:center;margin-top:12px}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+/* Sudoku */
+#sdk-grid{display:grid;grid-template-columns:repeat(9,1fr);width:min(92vw,432px);aspect-ratio:1;margin:0 auto;border:2px solid var(--fg);background:var(--card)}
+.sc{display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,5vw,1.6rem);border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.sc.r3{border-right:2px solid var(--fg)} .sc.b3{border-bottom:2px solid var(--fg)}
+.sc.c8{border-right:none} .sc.rw8{border-bottom:none}
+.sc.given{font-weight:700}
+.sc.user{color:var(--accent)}
+.sc.peer{background:var(--accent-soft)}
+.sc.same{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.sc.sel{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.sc.conflict{color:var(--bad);background:var(--bad-soft)}
+#sdk-pad{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px}
+#sdk-pad button{width:42px;height:42px;padding:0;border-radius:10px;font-size:1.1rem}
 
-    body {
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
+/* Crucigrama */
+.cw-wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start}
+#cw-grid{display:grid;gap:2px;--cs:clamp(26px,6.4vw,38px)}
+.cwc{position:relative;width:var(--cs);height:var(--cs)}
+.cwc.blk{background:transparent}
+.cwc input{width:100%;height:100%;border:1px solid var(--line);background:var(--card);color:var(--fg);text-align:center;font:600 calc(var(--cs)*.55) system-ui,sans-serif;text-transform:uppercase;padding:6px 0 0;border-radius:3px;outline:none;caret-color:transparent}
+.cwc.hl input{background:var(--accent-soft)}
+.cwc input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cwc input.wrong{background:var(--bad-soft);color:var(--bad)}
+.cwc input.right{color:var(--good)}
+.cwc .num{position:absolute;top:1px;left:3px;font-size:calc(var(--cs)*.28);color:var(--muted);pointer-events:none;line-height:1}
+.clues{min-width:220px;max-width:300px;font-size:.92rem}
+.clues h3{font-family:Georgia,serif;font-weight:400;margin:0 0 6px;font-size:1.05rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+.clues ul{list-style:none;padding:0;margin:0 0 16px}
+.clues li{padding:3px 4px;cursor:pointer;border-radius:4px}
+.clues li:hover{background:var(--accent-soft)}
+.clues li b{display:inline-block;min-width:1.6em;color:var(--accent)}
 
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(var(--max), 92%); margin-inline: auto; }
+/* Solitario */
+.sol{--cw:clamp(40px,11.4vw,72px);--ch:calc(var(--cw)*1.4);width:calc(var(--cw)*7 + 6*8px);margin:0 auto}
+.sol-top{display:flex;gap:8px;margin-bottom:18px}
+.sol-top .gap{flex:1}
+.slot{width:var(--cw);height:var(--ch);border:1px dashed var(--line);border-radius:6px;position:relative;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:calc(var(--cw)*.5);flex:none}
+.sol-tab{display:flex;gap:8px}
+.pile{width:var(--cw);position:relative;flex:none;min-height:var(--ch);border-radius:6px}
+.pile.empty{border:1px dashed var(--line)}
+.card{width:var(--cw);height:var(--ch);border-radius:6px;background:var(--card);border:1px solid var(--line);position:absolute;left:0;top:0;cursor:pointer;font-size:calc(var(--cw)*.27);font-weight:600;user-select:none;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.card.red{color:var(--red)}
+.card .tl{position:absolute;top:3px;left:5px;line-height:1.05;text-align:center}
+.card .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.55);padding-top:calc(var(--cw)*.2)}
+.card.back{background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 4px,color-mix(in srgb,var(--accent) 80%,#000) 4px,color-mix(in srgb,var(--accent) 80%,#000) 8px);border-color:var(--accent)}
+.card.sel{outline:3px solid var(--accent);outline-offset:1px;z-index:50}
+.slot .card{position:absolute}
 
-    /* ===== Navegación entre páginas (una sola página HTML) ===== */
-    .page { display: none; }
-    .page.active { display: block; animation: fade .35s ease; }
-    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-    /* ===== Cabecera ===== */
-    .site-header {
-      position: sticky; top: 0; z-index: 10;
-      background: rgba(250, 245, 236, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-    .logo { font-weight: 800; letter-spacing: -0.03em; font-size: 1.35rem; }
-    .logo span { color: var(--rust); }
-    .nav ul { display: flex; gap: 2rem; list-style: none; align-items: center; }
-    .nav a.link {
-      font-size: 0.95rem; color: var(--muted); padding: 6px 0;
-      border-bottom: 2px solid transparent; transition: color .2s, border-color .2s;
-    }
-    .nav a.link:hover, .nav a.link.active { color: var(--ink); border-color: var(--rust); }
-    .cart-pill { background: var(--brown); color: var(--bg); font-size: 0.85rem; padding: 6px 14px; border-radius: 999px; }
-
-    /* ===== Botones ===== */
-    .btn {
-      display: inline-block; cursor: pointer; border: none;
-      background: var(--rust); color: #fff;
-      padding: 13px 26px; border-radius: 999px;
-      font-size: 0.95rem; font-weight: 600; font-family: inherit;
-      transition: transform .2s, background .2s;
-    }
-    .btn:hover { background: #9a3b16; transform: translateY(-2px); }
-    .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
-    .btn.ghost:hover { background: var(--ink); color: var(--bg); }
-    .btn.small { padding: 9px 18px; font-size: 0.85rem; }
-
-    /* ===== Hero ===== */
-    .hero {
-      padding: 110px 0 90px;
-      background:
-        radial-gradient(circle at 85% 20%, rgba(216,155,43,.28), transparent 45%),
-        radial-gradient(circle at 10% 90%, rgba(181,72,31,.15), transparent 40%);
-    }
-    .eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: .75rem; font-weight: 700; color: var(--rust); margin-bottom: 1.2rem; }
-    .hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.02; letter-spacing: -0.04em; max-width: 14ch; }
-    .hero h1 em { font-style: normal; color: var(--rust); }
-    .hero p { max-width: 52ch; color: var(--muted); margin: 1.6rem 0 2.2rem; font-size: 1.1rem; }
-    .hero .actions { display: flex; gap: 14px; flex-wrap: wrap; }
-
-    /* ===== Secciones ===== */
-    section { padding: 80px 0; }
-    .section-head { margin-bottom: 2.6rem; }
-    .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.03em; }
-    .section-head p { color: var(--muted); margin-top: .5rem; max-width: 55ch; }
-
-    .page-title { padding: 70px 0 20px; }
-    .page-title h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -0.04em; }
-    .page-title p { color: var(--muted); margin-top: .6rem; max-width: 55ch; }
-
-    /* ===== Estadísticas ===== */
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1px; background: var(--line);
-      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
-    }
-    .stat { background: var(--bg); padding: 30px 24px; }
-    .stat strong { display: block; font-size: 2.3rem; letter-spacing: -0.03em; color: var(--rust); }
-    .stat span { color: var(--muted); font-size: .9rem; }
-
-    /* ===== Tarjetas ===== */
-    .grid { display: grid; gap: 24px; }
-    .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-
-    .card {
-      background: var(--surface); border-radius: var(--radius);
-      overflow: hidden; display: flex; flex-direction: column;
-      transition: transform .25s, box-shadow .25s;
-    }
-    .card:hover { transform: translateY(-5px); box-shadow: 0 14px 30px rgba(74,47,34,.12); }
-    .card-img { aspect-ratio: 16 / 10; }
-    .card-body { padding: 22px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .card-body h3 { font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.3; }
-    .card-body p { color: var(--muted); font-size: .95rem; }
-    .tag {
-      align-self: flex-start; font-size: .7rem; font-weight: 700;
-      text-transform: uppercase; letter-spacing: .12em;
-      color: var(--olive); background: rgba(107,111,47,.12);
-      padding: 4px 10px; border-radius: 999px;
-    }
-    .meta { font-size: .8rem; color: var(--muted); margin-top: auto; padding-top: 8px; }
-
-    /* Imágenes de relleno solo con CSS (sustituir por fotos reales) */
-    .g1 { background: linear-gradient(135deg, #b5481f, #d89b2b); }
-    .g2 { background: linear-gradient(135deg, #6b6f2f, #d89b2b); }
-    .g3 { background: linear-gradient(135deg, #4a2f22, #b5481f); }
-    .g4 { background: linear-gradient(135deg, #d89b2b, #f2e8d8); }
-    .g5 { background: linear-gradient(135deg, #8a3a1b, #6b6f2f); }
-    .g6 { background: linear-gradient(135deg, #3f4a22, #b5481f); }
-
-    /* ===== Banda destacada ===== */
-    .band {
-      background: var(--brown); color: var(--bg);
-      border-radius: 24px; padding: 60px 48px;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 30px; flex-wrap: wrap;
-    }
-    .band h2 { font-size: clamp(1.6rem, 3.5vw, 2.3rem); letter-spacing: -0.03em; max-width: 20ch; }
-    .band p { color: #d8c7b2; margin-top: .6rem; }
-
-    /* ===== Calendario ===== */
-    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 1.6rem 0 2rem; }
-    .chip {
-      font-family: inherit; font-size: .88rem; cursor: pointer;
-      background: transparent; border: 1.5px solid var(--line);
-      padding: 8px 18px; border-radius: 999px; color: var(--muted); transition: all .2s;
-    }
-    .chip:hover { border-color: var(--rust); color: var(--ink); }
-    .chip.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-
-    .race-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-    .race {
-      display: grid; grid-template-columns: 90px 1fr auto auto;
-      gap: 24px; align-items: center;
-      padding: 24px 6px; border-bottom: 1px solid var(--line); transition: background .2s;
-    }
-    .race:hover { background: rgba(242,232,216,.6); }
-    .race .date { text-align: center; line-height: 1.1; }
-    .race .date b { display: block; font-size: 2rem; color: var(--rust); letter-spacing: -0.03em; }
-    .race .date span { font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
-    .race h3 { font-size: 1.1rem; letter-spacing: -0.02em; }
-    .race p { color: var(--muted); font-size: .9rem; }
-    .race .dist { font-size: .8rem; font-weight: 600; background: var(--surface); padding: 6px 14px; border-radius: 999px; }
-    .race.hidden { display: none; }
-
-    /* ===== Tienda ===== */
-    .product .card-img { aspect-ratio: 1 / 1; display: grid; place-items: center; font-size: 3.2rem; }
-    .price { font-weight: 700; font-size: 1.1rem; }
-    .product-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; }
-
-    /* ===== Newsletter ===== */
-    .newsletter { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.4rem; }
-    .newsletter input {
-      flex: 1; min-width: 220px; padding: 13px 20px; border-radius: 999px;
-      border: 1.5px solid var(--line); background: #fff; font-family: inherit; font-size: .95rem;
-    }
-    .newsletter input:focus { outline: none; border-color: var(--rust); }
-
-    /* ===== Pie ===== */
-    .site-footer { border-top: 1px solid var(--line); padding: 40px 0; margin-top: 40px; }
-    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: .88rem; }
-
-    /* ===== Responsive ===== */
-    @media (max-width: 720px) {
-      .nav ul { gap: 1rem; }
-      .nav a.link { font-size: .85rem; }
-      .cart-pill { display: none; }
-      .hero { padding: 70px 0 60px; }
-      section { padding: 56px 0; }
-      .band { padding: 40px 28px; }
-      .race { grid-template-columns: 70px 1fr; }
-      .race .dist, .race .btn { grid-column: 2; justify-self: start; }
-    }
-  </style>
+/* Snake */
+.snk{display:flex;flex-direction:column;align-items:center;gap:12px}
+#snk-canvas{width:min(92vw,400px);aspect-ratio:1;border:2px solid var(--fg);border-radius:6px;background:var(--card);touch-action:none}
+.snk-score{display:flex;gap:24px;color:var(--muted)}
+.snk-score b{color:var(--fg)}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.dpad button{padding:0;border-radius:12px;font-size:1.2rem}
+.dpad .up{grid-column:2}
+.dpad .lf{grid-row:2;grid-column:1}.dpad .dn{grid-row:2;grid-column:2}.dpad .rt{grid-row:2;grid-column:3}
+@media (hover:hover) and (pointer:fine){.dpad{display:none}}
+</style>
 </head>
 <body>
+<header>
+  <h1>Sala de juegos</h1>
+  <nav id="nav">
+    <button data-tab="sudoku" class="active">Sudoku</button>
+    <button data-tab="crossword">Crucigrama</button>
+    <button data-tab="solitaire">Solitario</button>
+    <button data-tab="snake">Snake</button>
+    <button id="random-btn" title="Abrir un juego al azar">🎲 Sorpréndeme</button>
+  </nav>
+</header>
 
-  <!-- ===== CABECERA ===== -->
-  <header class="site-header">
-    <div class="container nav">
-      <a href="#inicio" class="logo">Cadencia<span>.</span></a>
-      <ul>
-        <li><a class="link" href="#inicio" data-nav="inicio">Inicio</a></li>
-        <li><a class="link" href="#novedades" data-nav="novedades">Novedades</a></li>
-        <li><a class="link" href="#calendario" data-nav="calendario">Calendario</a></li>
-        <li><a class="link" href="#tienda" data-nav="tienda">Tienda</a></li>
-        <li><span class="cart-pill">Carrito (<span id="cartCount">0</span>)</span></li>
-      </ul>
+<main>
+  <!-- SUDOKU -->
+  <section id="sudoku">
+    <div class="toolbar">
+      <select id="sdk-diff">
+        <option value="easy">Fácil</option>
+        <option value="medium" selected>Media</option>
+        <option value="hard">Difícil</option>
+      </select>
+      <button id="sdk-new">Nuevo sudoku</button>
+      <button id="sdk-hint">Pista</button>
     </div>
-  </header>
+    <div id="sdk-grid"></div>
+    <div id="sdk-pad"></div>
+    <div class="msg" id="sdk-msg"></div>
+    <p class="hint">Selecciona una casilla y escribe un número (1–9). Borra con Retroceso. Los conflictos se marcan en rojo.</p>
+  </section>
 
-  <main>
-
-    <!-- ===== PÁGINA: INICIO ===== -->
-    <div class="page" id="inicio">
-      <section class="hero">
-        <div class="container">
-          <p class="eyebrow">Running · Trail · Ciclismo · Triatlón</p>
-          <h1>Corre lejos. <em>Disfruta</em> del camino.</h1>
-          <p>Una comunidad para quienes aman los deportes de resistencia: noticias, planificación de carreras y equipamiento diseñado para durar kilómetros.</p>
-          <div class="actions">
-            <a href="#calendario" class="btn">Ver calendario</a>
-            <a href="#tienda" class="btn ghost">Ir a la tienda</a>
-          </div>
-        </div>
-      </section>
-
-      <section style="padding-top:0">
-        <div class="container">
-          <div class="stats">
-            <div class="stat"><strong>12.000+</strong><span>corredores en la comunidad</span></div>
-            <div class="stat"><strong>85</strong><span>carreras en el calendario</span></div>
-            <div class="stat"><strong>40</strong><span>productos de nuestra marca</span></div>
-            <div class="stat"><strong>5</strong><span>disciplinas de resistencia</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="container">
-          <div class="section-head">
-            <h2>Últimas novedades</h2>
-            <p>Entrenamiento, material y actualidad del mundo de la resistencia.</p>
-          </div>
-          <div class="grid cols-3">
-            <article class="card">
-              <div class="card-img g1"></div>
-              <div class="card-body">
-                <span class="tag">Entrenamiento</span>
-                <h3>Cómo preparar tu primera media maratón en 12 semanas</h3>
-                <p>Un plan sencillo y progresivo para llegar a la meta con ganas de repetir.</p>
-                <span class="meta">12 nov 2026 · 6 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g2"></div>
-              <div class="card-body">
-                <span class="tag">Material</span>
-                <h3>Zapatillas de placa de carbono: ¿merecen la pena?</h3>
-                <p>Analizamos cuándo compensa el salto de precio y para qué tipo de corredor.</p>
-                <span class="meta">8 nov 2026 · 5 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g3"></div>
-              <div class="card-body">
-                <span class="tag">Nutrición</span>
-                <h3>Qué comer antes, durante y después de una carrera larga</h3>
-                <p>Guía práctica de hidratación y carbohidratos para rendir y recuperar mejor.</p>
-                <span class="meta">3 nov 2026 · 7 min</span>
-              </div>
-            </article>
-          </div>
-          <p style="margin-top:2rem"><a href="#novedades" class="btn ghost small">Ver todas las novedades →</a></p>
-        </div>
-      </section>
-
-      <section style="padding-top:0">
-        <div class="container">
-          <div class="band">
-            <div>
-              <h2>Colección Otoño 2026</h2>
-              <p>Camisetas, chaquetas cortavientos y accesorios de nuestra marca.</p>
-            </div>
-            <a href="#tienda" class="btn" style="background:var(--ochre);color:var(--brown)">Descubrir colección</a>
-          </div>
-        </div>
-      </section>
-
-      <section style="padding-top:0">
-        <div class="container">
-          <div class="section-head" style="margin-bottom:0">
-            <h2>Únete a la comunidad</h2>
-            <p>Recibe cada semana consejos de entrenamiento y las mejores carreras del mes.</p>
-          </div>
-          <form class="newsletter" onsubmit="event.preventDefault(); this.innerHTML='<p>¡Gracias por suscribirte! 🍂</p>';">
-            <input type="email" placeholder="tu@email.com" required aria-label="Correo electrónico">
-            <button class="btn" type="submit">Suscribirme</button>
-          </form>
-        </div>
-      </section>
+  <!-- CRUCIGRAMA -->
+  <section id="crossword" hidden>
+    <div class="toolbar">
+      <button id="cw-new">Nuevo crucigrama</button>
+      <button id="cw-check">Comprobar</button>
+      <button id="cw-reveal">Revelar solución</button>
     </div>
-
-    <!-- ===== PÁGINA: NOVEDADES ===== -->
-    <div class="page" id="novedades">
-      <div class="page-title">
-        <div class="container">
-          <p class="eyebrow">Blog</p>
-          <h1>Novedades</h1>
-          <p>Artículos sobre entrenamiento, nutrición, material y actualidad de los deportes de resistencia.</p>
-        </div>
+    <div class="cw-wrap">
+      <div id="cw-grid"></div>
+      <div class="clues">
+        <h3>Horizontales</h3><ul id="cw-across"></ul>
+        <h3>Verticales</h3><ul id="cw-down"></ul>
       </div>
-      <section style="padding-top:40px">
-        <div class="container">
-          <div class="grid cols-3">
-            <article class="card">
-              <div class="card-img g1"></div>
-              <div class="card-body">
-                <span class="tag">Entrenamiento</span>
-                <h3>Cómo preparar tu primera media maratón en 12 semanas</h3>
-                <p>Un plan sencillo y progresivo para llegar a la meta con ganas de repetir.</p>
-                <span class="meta">12 nov 2026 · 6 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g2"></div>
-              <div class="card-body">
-                <span class="tag">Material</span>
-                <h3>Zapatillas de placa de carbono: ¿merecen la pena?</h3>
-                <p>Analizamos cuándo compensa el salto de precio y para qué tipo de corredor.</p>
-                <span class="meta">8 nov 2026 · 5 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g3"></div>
-              <div class="card-body">
-                <span class="tag">Nutrición</span>
-                <h3>Qué comer antes, durante y después de una carrera larga</h3>
-                <p>Guía práctica de hidratación y carbohidratos para rendir y recuperar mejor.</p>
-                <span class="meta">3 nov 2026 · 7 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g4"></div>
-              <div class="card-body">
-                <span class="tag">Trail</span>
-                <h3>Técnica de bajada: cómo correr descensos sin destrozar tus cuádriceps</h3>
-                <p>Postura, cadencia y ejercicios para ganar confianza en terreno técnico.</p>
-                <span class="meta">29 oct 2026 · 5 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g5"></div>
-              <div class="card-body">
-                <span class="tag">Recuperación</span>
-                <h3>Sueño y rendimiento: la herramienta gratuita que casi nadie aprovecha</h3>
-                <p>Por qué dormir bien es parte del entrenamiento, y cómo mejorarlo.</p>
-                <span class="meta">22 oct 2026 · 4 min</span>
-              </div>
-            </article>
-            <article class="card">
-              <div class="card-img g6"></div>
-              <div class="card-body">
-                <span class="tag">Comunidad</span>
-                <h3>Rutas de otoño: cinco circuitos para disfrutar del color del bosque</h3>
-                <p>Nuestras favoritas para salir a rodar con calma y buena luz.</p>
-                <span class="meta">15 oct 2026 · 3 min</span>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
     </div>
+    <div class="msg" id="cw-msg"></div>
+    <p class="hint">Haz clic en una casilla para escribir. Clic otra vez en la misma casilla para cambiar de dirección.</p>
+  </section>
 
-    <!-- ===== PÁGINA: CALENDARIO ===== -->
-    <div class="page" id="calendario">
-      <div class="page-title">
-        <div class="container">
-          <p class="eyebrow">Próximas pruebas</p>
-          <h1>Calendario de carreras</h1>
-          <p>Elige tu próximo reto. Filtra por disciplina y apunta la fecha.</p>
-        </div>
+  <!-- SOLITARIO -->
+  <section id="solitaire" hidden>
+    <div class="toolbar"><button id="sol-new">Nueva partida</button><span id="sol-moves" style="color:var(--muted)"></span></div>
+    <div class="sol" id="sol-board"></div>
+    <div class="msg" id="sol-msg"></div>
+    <p class="hint">Toca una carta y luego su destino. Doble clic en una carta para enviarla a la base. El mazo roba de una en una.</p>
+  </section>
+
+  <!-- SNAKE -->
+  <section id="snake" hidden>
+    <div class="snk">
+      <div class="snk-score"><span>Puntos: <b id="snk-score">0</b></span><span>Récord: <b id="snk-best">0</b></span></div>
+      <canvas id="snk-canvas" width="400" height="400"></canvas>
+      <div class="toolbar" style="margin:0"><button id="snk-start">Jugar</button><button id="snk-pause">Pausa</button></div>
+      <div class="dpad">
+        <button class="up" data-d="up">▲</button>
+        <button class="lf" data-d="left">◀</button>
+        <button class="dn" data-d="down">▼</button>
+        <button class="rt" data-d="right">▶</button>
       </div>
-      <section style="padding-top:10px">
-        <div class="container">
-          <div class="filters">
-            <button class="chip active" data-filter="todas">Todas</button>
-            <button class="chip" data-filter="running">Running</button>
-            <button class="chip" data-filter="trail">Trail</button>
-            <button class="chip" data-filter="ciclismo">Ciclismo</button>
-            <button class="chip" data-filter="triatlon">Triatlón</button>
-          </div>
-
-          <!-- Datos de ejemplo: sustituir por las carreras reales -->
-          <div class="race-list">
-            <article class="race" data-type="running">
-              <div class="date"><b>06</b><span>Dic 2026</span></div>
-              <div><h3>10K Ciudad de Otoño</h3><p>Circuito urbano, rápido y llano.</p></div>
-              <span class="dist">10 km</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-            <article class="race" data-type="trail">
-              <div class="date"><b>20</b><span>Dic 2026</span></div>
-              <div><h3>Trail de la Sierra Nevada Invernal</h3><p>Sendas y tramos técnicos de montaña.</p></div>
-              <span class="dist">28 km · +1.400 m</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-            <article class="race" data-type="running">
-              <div class="date"><b>10</b><span>Ene 2027</span></div>
-              <div><h3>Media Maratón del Río</h3><p>Recorrido junto al río, ideal para marcas personales.</p></div>
-              <span class="dist">21,1 km</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-            <article class="race" data-type="ciclismo">
-              <div class="date"><b>07</b><span>Feb 2027</span></div>
-              <div><h3>Marcha Cicloturista Valle Dorado</h3><p>Ruta de carretera con dos puertos de montaña.</p></div>
-              <span class="dist">110 km</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-            <article class="race" data-type="running">
-              <div class="date"><b>28</b><span>Mar 2027</span></div>
-              <div><h3>Maratón de Primavera</h3><p>La clásica de la temporada, con gran ambiente.</p></div>
-              <span class="dist">42,2 km</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-            <article class="race" data-type="triatlon">
-              <div class="date"><b>16</b><span>May 2027</span></div>
-              <div><h3>Triatlón Olímpico Costa Brava</h3><p>Natación en mar abierto, bici y carrera a pie.</p></div>
-              <span class="dist">1,5 · 40 · 10 km</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-            <article class="race" data-type="trail">
-              <div class="date"><b>05</b><span>Jun 2027</span></div>
-              <div><h3>Ultra Trail Cumbres del Norte</h3><p>Para los que buscan un desafío de verdad.</p></div>
-              <span class="dist">65 km · +3.800 m</span>
-              <a href="#" class="btn small ghost">Inscribirme</a>
-            </article>
-          </div>
-        </div>
-      </section>
+      <p class="hint">Flechas o WASD para moverte, espacio para pausar. En móvil, desliza sobre el tablero.</p>
     </div>
+  </section>
+</main>
 
-    <!-- ===== PÁGINA: TIENDA ===== -->
-    <div class="page" id="tienda">
-      <div class="page-title">
-        <div class="container">
-          <p class="eyebrow">Colección Otoño 2026</p>
-          <h1>Tienda</h1>
-          <p>Equipamiento de nuestra marca, pensado para entrenar y competir con comodidad.</p>
-        </div>
-      </div>
-      <section style="padding-top:40px">
-        <div class="container">
-          <div class="grid cols-4">
-            <article class="card product">
-              <div class="card-img g1">👕</div>
-              <div class="card-body">
-                <span class="tag">Textil</span>
-                <h3>Camiseta técnica Ember</h3>
-                <p>Tejido ligero y transpirable con costuras planas.</p>
-                <div class="product-foot"><span class="price">34,90 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g2">🧥</div>
-              <div class="card-body">
-                <span class="tag">Textil</span>
-                <h3>Cortavientos Bosque</h3>
-                <p>Plegable, repelente al agua y de solo 90 g.</p>
-                <div class="product-foot"><span class="price">79,00 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g3">🩳</div>
-              <div class="card-body">
-                <span class="tag">Textil</span>
-                <h3>Short Ruta 5"</h3>
-                <p>Con malla interior y bolsillo trasero con cremallera.</p>
-                <div class="product-foot"><span class="price">42,00 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g4">🧦</div>
-              <div class="card-body">
-                <span class="tag">Accesorios</span>
-                <h3>Calcetines Kilómetro (pack 3)</h3>
-                <p>Refuerzo en talón y puntera, sin rozaduras.</p>
-                <div class="product-foot"><span class="price">19,90 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g5">🧢</div>
-              <div class="card-body">
-                <span class="tag">Accesorios</span>
-                <h3>Gorra Cadencia</h3>
-                <p>Ligera, con banda absorbente y ajuste trasero.</p>
-                <div class="product-foot"><span class="price">24,00 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g6">🎒</div>
-              <div class="card-body">
-                <span class="tag">Material</span>
-                <h3>Chaleco de hidratación 8L</h3>
-                <p>Para trail y ultras, con dos flasks blandas incluidas.</p>
-                <div class="product-foot"><span class="price">89,00 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g1">🧤</div>
-              <div class="card-body">
-                <span class="tag">Accesorios</span>
-                <h3>Guantes térmicos Bruma</h3>
-                <p>Calidez ligera para las salidas de primera hora.</p>
-                <div class="product-foot"><span class="price">22,50 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-            <article class="card product">
-              <div class="card-img g2">💧</div>
-              <div class="card-body">
-                <span class="tag">Material</span>
-                <h3>Bidón térmico 600 ml</h3>
-                <p>Mantiene tu bebida fresca durante horas.</p>
-                <div class="product-foot"><span class="price">16,00 €</span><button class="btn small add">Añadir</button></div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-    </div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
-  </main>
+/* ============ Navegación ============ */
+const games = {};
+let currentTab = 'sudoku';
+function show(name){
+  currentTab = name;
+  $$('#nav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['sudoku','crossword','solitaire','snake'].forEach(id => { $('#'+id).hidden = id !== name; });
+  if(!games[name]){ games[name] = true; ({sudoku:sdkNew, crossword:cwNew, solitaire:solNew, snake:snkInit})[name](); }
+  if(name !== 'snake') snkPause(true);
+}
+$$('#nav [data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+$('#random-btn').addEventListener('click', () => {
+  const others = ['sudoku','crossword','solitaire','snake'].filter(t => t !== currentTab);
+  show(others[Math.floor(Math.random()*others.length)]);
+});
 
-  <!-- ===== PIE ===== -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>© 2026 Cadencia. Todos los derechos reservados.</span>
-      <span>Hecho para quienes no paran de moverse.</span>
-    </div>
-  </footer>
+/* ============ SUDOKU ============ */
+const sdk = { sol:[], vals:[], given:[], sel:-1 };
+const PEERS = Array.from({length:81}, (_,i) => {
+  const r = Math.floor(i/9), c = i%9, s = new Set();
+  for(let k=0;k<9;k++){ s.add(r*9+k); s.add(k*9+c); }
+  const br = r-r%3, bc = c-c%3;
+  for(let y=0;y<3;y++) for(let x=0;x<3;x++) s.add((br+y)*9+bc+x);
+  s.delete(i); return [...s];
+});
+function sdkCands(b,i){
+  const used = new Set(PEERS[i].map(j => b[j]));
+  const out = []; for(let n=1;n<=9;n++) if(!used.has(n)) out.push(n);
+  return out;
+}
+function sdkBest(b){
+  let best=-1, bestC=null;
+  for(let i=0;i<81;i++){
+    if(b[i]!==0) continue;
+    const c = sdkCands(b,i);
+    if(best===-1 || c.length < bestC.length){ best=i; bestC=c; if(c.length<=1) break; }
+  }
+  return [best,bestC];
+}
+function sdkFill(b){
+  const [i,c] = sdkBest(b);
+  if(i===-1) return true;
+  for(const n of shuffle(c)){ b[i]=n; if(sdkFill(b)) return true; }
+  b[i]=0; return false;
+}
+function sdkCount(b,limit){
+  let n=0;
+  (function rec(){
+    const [i,c] = sdkBest(b);
+    if(i===-1){ n++; return; }
+    for(const v of c){ b[i]=v; rec(); b[i]=0; if(n>=limit) return; }
+  })();
+  return n;
+}
+function sdkNew(){
+  const target = {easy:38, medium:46, hard:52}[$('#sdk-diff').value];
+  const sol = new Array(81).fill(0); sdkFill(sol);
+  const puzzle = sol.slice(); let removed = 0;
+  for(const idx of shuffle([...Array(81).keys()])){
+    if(removed >= target) break;
+    const v = puzzle[idx]; puzzle[idx] = 0;
+    if(sdkCount(puzzle.slice(),2) !== 1) puzzle[idx] = v; else removed++;
+  }
+  sdk.sol = sol; sdk.vals = puzzle.slice(); sdk.given = puzzle.map(v => v!==0); sdk.sel = -1;
+  const g = $('#sdk-grid'); g.innerHTML = '';
+  for(let i=0;i<81;i++){
+    const d = document.createElement('div'); d.className = 'sc';
+    const r = Math.floor(i/9), c = i%9;
+    if(c%3===2 && c!==8) d.classList.add('r3');
+    if(r%3===2 && r!==8) d.classList.add('b3');
+    if(c===8) d.classList.add('c8'); if(r===8) d.classList.add('rw8');
+    d.addEventListener('click', () => { sdk.sel = i; sdkPaint(); });
+    g.appendChild(d);
+  }
+  $('#sdk-msg').textContent = '';
+  sdkPaint();
+}
+function sdkConflict(i){ const v = sdk.vals[i]; return v!==0 && PEERS[i].some(j => sdk.vals[j]===v); }
+function sdkPaint(){
+  const cells = $('#sdk-grid').children;
+  const selV = sdk.sel>=0 ? sdk.vals[sdk.sel] : 0;
+  for(let i=0;i<81;i++){
+    const el = cells[i], v = sdk.vals[i];
+    el.textContent = v || '';
+    el.classList.toggle('given', sdk.given[i]);
+    el.classList.toggle('user', !sdk.given[i] && v!==0);
+    el.classList.toggle('sel', i===sdk.sel);
+    el.classList.toggle('peer', sdk.sel>=0 && i!==sdk.sel && PEERS[sdk.sel].includes(i));
+    el.classList.toggle('same', selV!==0 && i!==sdk.sel && v===selV);
+    el.classList.toggle('conflict', sdkConflict(i));
+  }
+  if(sdk.vals.every(v => v!==0) && !sdk.vals.some((_,i) => sdkConflict(i))) $('#sdk-msg').textContent = '¡Sudoku resuelto! 🎉';
+  else $('#sdk-msg').textContent = '';
+}
+function sdkSet(n){
+  if(sdk.sel<0 || sdk.given[sdk.sel]) return;
+  sdk.vals[sdk.sel] = n; sdkPaint();
+}
+(function(){
+  const pad = $('#sdk-pad');
+  for(let n=1;n<=9;n++){ const b = document.createElement('button'); b.textContent = n; b.addEventListener('click', () => sdkSet(n)); pad.appendChild(b); }
+  const del = document.createElement('button'); del.textContent = '⌫'; del.addEventListener('click', () => sdkSet(0)); pad.appendChild(del);
+})();
+$('#sdk-new').addEventListener('click', sdkNew);
+$('#sdk-hint').addEventListener('click', () => {
+  if(sdk.sel<0 || sdk.given[sdk.sel]) return;
+  sdk.vals[sdk.sel] = sdk.sol[sdk.sel]; sdkPaint();
+});
 
-  <script>
-    // ----- Navegación entre "páginas" mediante el hash de la URL -----
-    const pages = document.querySelectorAll('.page');
-    const links = document.querySelectorAll('[data-nav]');
+/* ============ CRUCIGRAMA ============ */
+const WORDS = [
+ ['GATO','Animal doméstico que maúlla'],['PERRO','El mejor amigo del hombre'],['ELEFANTE','Animal terrestre más grande'],
+ ['JIRAFA','Tiene el cuello muy largo'],['DELFIN','Mamífero marino muy inteligente'],['TIBURON','Pez depredador con aleta dorsal'],
+ ['MARIPOSA','Insecto con alas de colores'],['ABEJA','Produce miel'],['HORMIGA','Insecto trabajador que vive en colonias'],
+ ['MADRID','Capital de España'],['PARIS','Capital de Francia'],['ROMA','Capital de Italia'],['LISBOA','Capital de Portugal'],
+ ['BERLIN','Capital de Alemania'],['TOKIO','Capital de Japón'],['OCEANO','Gran masa de agua salada'],
+ ['VOLCAN','Montaña que expulsa lava'],['DESIERTO','Lugar árido con arena y poca lluvia'],['BOSQUE','Terreno con muchos árboles'],
+ ['RIO','Corriente de agua que desemboca en el mar'],['PLANETA','La Tierra es uno'],['LUNA','Satélite natural de la Tierra'],
+ ['ESTRELLA','El Sol es una'],['COMETA','Cuerpo celeste con cola brillante'],['GUITARRA','Instrumento de seis cuerdas'],
+ ['PIANO','Instrumento de teclas blancas y negras'],['VIOLIN','Instrumento de cuerda que se toca con arco'],
+ ['TAMBOR','Instrumento de percusión'],['CHOCOLATE','Dulce hecho con cacao'],['MANZANA','Fruta que cayó sobre Newton'],
+ ['NARANJA','Fruta cítrica y también un color'],['PLATANO','Fruta amarilla y alargada'],['QUESO','Producto lácteo curado'],
+ ['PAN','Alimento que se hornea'],['LIBRO','Tiene páginas y se lee'],['ESCUELA','Lugar donde estudian los niños'],
+ ['RELOJ','Marca las horas'],['VENTANA','Se abre para que entre el aire'],['PUERTA','Se cruza para entrar en una habitación'],
+ ['CAMISA','Prenda con cuello y botones'],['ZAPATO','Se lleva en el pie'],['BICICLETA','Vehículo de dos ruedas con pedales'],
+ ['TREN','Vehículo que circula sobre raíles'],['AVION','Vuela con alas y motores'],['BARCO','Navega por el mar'],
+ ['PLAYA','Arena junto al mar'],['NUBE','Flota en el cielo y puede traer lluvia'],['TORMENTA','Lluvia con rayos y truenos'],
+ ['INVIERNO','La estación más fría'],['VERANO','La estación más calurosa'],['PRIMAVERA','Estación en la que florecen las plantas'],
+ ['AJEDREZ','Juego de tablero con reyes y peones'],['CAMPEON','Quien gana el título'],['FUTBOL','Deporte con porterías y balón'],
+ ['TENIS','Deporte de raqueta y red'],['CINE','Lugar donde se ven películas'],['TEATRO','Actores sobre un escenario'],
+ ['PINTURA','Arte de pintar cuadros']
+];
+const cw = { words:[], cells:new Map(), dir:'a', lastKey:null, active:null };
 
-    function showPage() {
-      const id = location.hash.replace('#', '') || 'inicio';
-      const target = document.getElementById(id) ? id : 'inicio';
-      pages.forEach(p => p.classList.toggle('active', p.id === target));
-      links.forEach(l => l.classList.toggle('active', l.dataset.nav === target));
-      window.scrollTo({ top: 0 });
+function cwBuild(){
+  const N = 21;
+  let bestRes = null;
+  for(let attempt=0; attempt<40; attempt++){
+    const pool = shuffle(WORDS.slice()).slice(0,22).sort((a,b) => b[0].length - a[0].length);
+    const grid = Array.from({length:N}, () => Array(N).fill(''));
+    const used = Array.from({length:N}, () => Array.from({length:N}, () => ({a:false,d:false})));
+    const placed = [];
+    const inside = (r,c) => r>=0 && c>=0 && r<N && c<N;
+    const empty = (r,c) => !inside(r,c) || grid[r][c]==='';
+    function canPlace(w,r,c,dir){
+      const dr = dir==='d'?1:0, dc = dir==='a'?1:0, L = w.length;
+      if(!inside(r,c) || !inside(r+dr*(L-1), c+dc*(L-1))) return false;
+      if(!empty(r-dr,c-dc) || !empty(r+dr*L,c+dc*L)) return false;
+      let cross = 0;
+      for(let i=0;i<L;i++){
+        const rr = r+dr*i, cc = c+dc*i, ch = grid[rr][cc];
+        if(ch){
+          if(ch !== w[i] || used[rr][cc][dir]) return false;
+          cross++;
+        } else {
+          if(dir==='a'){ if(!empty(rr-1,cc) || !empty(rr+1,cc)) return false; }
+          else { if(!empty(rr,cc-1) || !empty(rr,cc+1)) return false; }
+        }
+      }
+      return cross > 0;
     }
-    window.addEventListener('hashchange', showPage);
-    showPage();
+    function put(entry,r,c,dir){
+      const w = entry[0], dr = dir==='d'?1:0, dc = dir==='a'?1:0;
+      for(let i=0;i<w.length;i++){ grid[r+dr*i][c+dc*i] = w[i]; used[r+dr*i][c+dc*i][dir] = true; }
+      placed.push({word:w, clue:entry[1], r, c, dir});
+    }
+    const first = pool[0];
+    const fr = Math.floor(N/2), fc = Math.floor((N-first[0].length)/2);
+    for(let i=0;i<first[0].length;i++){ grid[fr][fc+i] = first[0][i]; used[fr][fc+i].a = true; }
+    placed.push({word:first[0], clue:first[1], r:fr, c:fc, dir:'a'});
+    for(let k=1;k<pool.length;k++){
+      const w = pool[k][0], cands = [];
+      for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+        if(!grid[r][c]) continue;
+        for(let i=0;i<w.length;i++){
+          if(w[i] !== grid[r][c]) continue;
+          if(canPlace(w,r,c-i,'a')) cands.push([r,c-i,'a']);
+          if(canPlace(w,r-i,c,'d')) cands.push([r-i,c,'d']);
+        }
+      }
+      if(cands.length){ const [r,c,d] = cands[Math.floor(Math.random()*cands.length)]; put(pool[k],r,c,d); }
+    }
+    if(!bestRes || placed.length > bestRes.length) bestRes = placed;
+    if(placed.length >= 12) break;
+  }
+  return bestRes;
+}
 
-    // ----- Filtro de carreras por disciplina -----
-    const chips = document.querySelectorAll('.chip');
-    const races = document.querySelectorAll('.race');
-    chips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        chips.forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        const filter = chip.dataset.filter;
-        races.forEach(r => r.classList.toggle('hidden', filter !== 'todas' && r.dataset.type !== filter));
-      });
+function cwNew(){
+  const placed = cwBuild();
+  let minR=99,minC=99,maxR=0,maxC=0;
+  placed.forEach(p => {
+    const dr = p.dir==='d'?1:0, dc = p.dir==='a'?1:0;
+    minR = Math.min(minR,p.r); minC = Math.min(minC,p.c);
+    maxR = Math.max(maxR,p.r+dr*(p.word.length-1)); maxC = Math.max(maxC,p.c+dc*(p.word.length-1));
+  });
+  placed.forEach(p => {
+    p.r -= minR; p.c -= minC;
+    const dr = p.dir==='d'?1:0, dc = p.dir==='a'?1:0;
+    p.cells = Array.from({length:p.word.length}, (_,i) => [p.r+dr*i, p.c+dc*i]);
+  });
+  const rows = maxR-minR+1, cols = maxC-minC+1;
+  const starts = [...new Set(placed.map(p => p.r+','+p.c))]
+    .map(s => s.split(',').map(Number)).sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+  const numOf = new Map(starts.map((s,i) => [s.join(','), i+1]));
+  placed.forEach(p => p.num = numOf.get(p.r+','+p.c));
+  cw.words = placed; cw.cells = new Map(); cw.dir = 'a'; cw.lastKey = null;
+
+  const letters = new Map();
+  placed.forEach(p => p.cells.forEach(([r,c],i) => letters.set(r+','+c, p.word[i])));
+  const g = $('#cw-grid'); g.innerHTML = '';
+  g.style.gridTemplateColumns = `repeat(${cols}, var(--cs))`;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const key = r+','+c, ch = letters.get(key);
+    const d = document.createElement('div');
+    if(!ch){ d.className = 'cwc blk'; g.appendChild(d); continue; }
+    d.className = 'cwc';
+    if(numOf.has(key)){ const n = document.createElement('span'); n.className = 'num'; n.textContent = numOf.get(key); d.appendChild(n); }
+    const inp = document.createElement('input');
+    inp.maxLength = 2; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; inp.spellcheck = false;
+    d.appendChild(inp); g.appendChild(d);
+    cw.cells.set(key, {r, c, ch, input:inp, el:d});
+    inp.addEventListener('focus', () => { cw.active = key; cwHighlight(); });
+    inp.addEventListener('click', () => {
+      const dirs = cw.words.filter(w => w.cells.some(x => x[0]===r && x[1]===c)).map(w => w.dir);
+      if(cw.lastKey === key && dirs.length > 1) cw.dir = cw.dir==='a' ? 'd' : 'a';
+      else if(!dirs.includes(cw.dir)) cw.dir = dirs[0];
+      cw.lastKey = key; cwHighlight();
     });
-
-    // ----- Contador de carrito (demostrativo) -----
-    let count = 0;
-    const counter = document.getElementById('cartCount');
-    document.querySelectorAll('.add').forEach(btn => {
-      btn.addEventListener('click', () => {
-        count++;
-        counter.textContent = count;
-        btn.textContent = '¡Añadido!';
-        setTimeout(() => btn.textContent = 'Añadir', 1200);
-      });
+    inp.addEventListener('input', () => {
+      const v = inp.value.toUpperCase().replace(/[^A-Z]/g,'');
+      inp.value = v.slice(-1);
+      inp.classList.remove('wrong','right');
+      if(v) cwMove(r,c,1);
+      cwWinCheck();
     });
-  </script>
+    inp.addEventListener('keydown', e => {
+      const arrows = {ArrowRight:[0,1,'a'], ArrowLeft:[0,-1,'a'], ArrowDown:[1,0,'d'], ArrowUp:[-1,0,'d']};
+      if(arrows[e.key]){ e.preventDefault(); const [dr,dc,d] = arrows[e.key]; cw.dir = d; cwFocus(r+dr, c+dc); cwHighlight(); }
+      else if(e.key === 'Backspace' && !inp.value){ e.preventDefault(); cwMove(r,c,-1); }
+    });
+  }
+  const fill = (ul, dir) => {
+    ul.innerHTML = '';
+    cw.words.filter(w => w.dir===dir).sort((a,b) => a.num-b.num).forEach(w => {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${w.num}.</b> `; li.appendChild(document.createTextNode(`${w.clue} (${w.word.length})`));
+      li.addEventListener('click', () => { cw.dir = w.dir; cwFocus(w.r, w.c); cwHighlight(); });
+      ul.appendChild(li);
+    });
+  };
+  fill($('#cw-across'),'a'); fill($('#cw-down'),'d');
+  $('#cw-msg').textContent = '';
+}
+function cwFocus(r,c){ const x = cw.cells.get(r+','+c); if(x){ x.input.focus(); x.input.select(); } }
+function cwMove(r,c,step){ const dr = cw.dir==='d'?step:0, dc = cw.dir==='a'?step:0; cwFocus(r+dr,c+dc); }
+function cwHighlight(){
+  cw.cells.forEach(x => x.el.classList.remove('hl'));
+  if(!cw.active) return;
+  const [r,c] = cw.active.split(',').map(Number);
+  let w = cw.words.find(w => w.dir===cw.dir && w.cells.some(x => x[0]===r && x[1]===c));
+  if(!w){ w = cw.words.find(w => w.cells.some(x => x[0]===r && x[1]===c)); if(w) cw.dir = w.dir; }
+  if(w) w.cells.forEach(([rr,cc]) => cw.cells.get(rr+','+cc).el.classList.add('hl'));
+}
+function cwWinCheck(){
+  const ok = [...cw.cells.values()].every(x => x.input.value.toUpperCase() === x.ch);
+  $('#cw-msg').textContent = ok ? '¡Crucigrama completado! 🎉' : '';
+}
+$('#cw-new').addEventListener('click', cwNew);
+$('#cw-check').addEventListener('click', () => {
+  cw.cells.forEach(x => {
+    x.input.classList.remove('wrong','right');
+    if(x.input.value) x.input.classList.add(x.input.value.toUpperCase()===x.ch ? 'right' : 'wrong');
+  });
+});
+$('#cw-reveal').addEventListener('click', () => {
+  cw.cells.forEach(x => { x.input.value = x.ch; x.input.classList.remove('wrong'); x.input.classList.add('right'); });
+  cwWinCheck();
+});
 
+/* ============ SOLITARIO ============ */
+const SUITS = ['♠','♥','♦','♣'];
+const RANKS = ['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const sol = { tab:[], stock:[], waste:[], found:[[],[],[],[]], sel:null, moves:0, last:{key:null,t:0} };
+const isRed = c => c.s===1 || c.s===2;
+
+function solNew(){
+  const deck = [];
+  for(let s=0;s<4;s++) for(let r=1;r<=13;r++) deck.push({s,r,up:false});
+  shuffle(deck);
+  sol.tab = [];
+  for(let i=0;i<7;i++){ const col = deck.splice(0,i+1); col[i].up = true; sol.tab.push(col); }
+  sol.stock = deck; sol.waste = []; sol.found = [[],[],[],[]]; sol.sel = null; sol.moves = 0;
+  $('#sol-msg').textContent = '';
+  solRender();
+}
+function cardEl(c){
+  const d = document.createElement('div');
+  if(!c.up){ d.className = 'card back'; return d; }
+  d.className = 'card' + (isRed(c) ? ' red' : '');
+  d.innerHTML = `<div class="tl">${RANKS[c.r]}<br>${SUITS[c.s]}</div><div class="mid">${SUITS[c.s]}</div>`;
+  return d;
+}
+function solSelCards(){
+  if(!sol.sel) return [];
+  if(sol.sel.from==='waste') return sol.waste.length ? [sol.waste[sol.waste.length-1]] : [];
+  return sol.tab[sol.sel.col].slice(sol.sel.i);
+}
+function solRemoveSel(){
+  if(sol.sel.from==='waste') sol.waste.pop();
+  else {
+    const col = sol.tab[sol.sel.col]; col.splice(sol.sel.i);
+    if(col.length && !col[col.length-1].up) col[col.length-1].up = true;
+  }
+}
+function solDone(){
+  sol.sel = null; sol.moves++;
+  solRender();
+  if(sol.found.every(f => f.length===13)) $('#sol-msg').textContent = '¡Has ganado! 🎉';
+}
+function solTryTab(col){
+  const cards = solSelCards(); if(!cards.length) return false;
+  if(sol.sel.from==='tab' && sol.sel.col===col) return false;
+  const first = cards[0], dest = sol.tab[col], top = dest[dest.length-1];
+  const ok = dest.length===0 ? first.r===13 : (top.up && isRed(top)!==isRed(first) && top.r===first.r+1);
+  if(!ok) return false;
+  solRemoveSel(); dest.push(...cards); solDone(); return true;
+}
+function solTryFound(){
+  const cards = solSelCards(); if(cards.length!==1) return false;
+  const c = cards[0], pile = sol.found[c.s];
+  if(c.r !== pile.length+1) return false;
+  solRemoveSel(); pile.push(c); solDone(); return true;
+}
+function solDouble(key){
+  const now = Date.now(), dbl = sol.last.key===key && now-sol.last.t<350;
+  sol.last = {key, t:now}; return dbl;
+}
+function solRender(){
+  const b = $('#sol-board'); b.innerHTML = '';
+  const top = document.createElement('div'); top.className = 'sol-top'; b.appendChild(top);
+
+  const stock = document.createElement('div'); stock.className = 'slot'; stock.style.cursor = 'pointer';
+  if(sol.stock.length){ stock.appendChild(cardEl({up:false})); } else stock.textContent = '↺';
+  stock.addEventListener('click', () => {
+    sol.sel = null;
+    if(sol.stock.length){ const c = sol.stock.pop(); c.up = true; sol.waste.push(c); }
+    else { sol.stock = sol.waste.reverse().map(c => ({...c, up:false})); sol.waste = []; }
+    solRender();
+  });
+  top.appendChild(stock);
+
+  const waste = document.createElement('div'); waste.className = 'slot'; top.appendChild(waste);
+  if(sol.waste.length){
+    const c = sol.waste[sol.waste.length-1], el = cardEl(c);
+    if(sol.sel && sol.sel.from==='waste') el.classList.add('sel');
+    el.addEventListener('click', () => {
+      if(solDouble('w')){ sol.sel = {from:'waste'}; if(!solTryFound()){ sol.sel = null; solRender(); } return; }
+      if(sol.sel && sol.sel.from==='waste') sol.sel = null; else sol.sel = {from:'waste'};
+      solRender();
+    });
+    waste.appendChild(el);
+  }
+
+  const gap = document.createElement('div'); gap.className = 'gap'; top.appendChild(gap);
+  sol.found.forEach((pile,s) => {
+    const slot = document.createElement('div'); slot.className = 'slot';
+    if(pile.length) slot.appendChild(cardEl(pile[pile.length-1])); else slot.textContent = SUITS[s];
+    slot.addEventListener('click', () => { if(sol.sel && !solTryFound()){ sol.sel = null; solRender(); } });
+    top.appendChild(slot);
+  });
+
+  const tab = document.createElement('div'); tab.className = 'sol-tab'; b.appendChild(tab);
+  sol.tab.forEach((col,ci) => {
+    const pile = document.createElement('div'); pile.className = 'pile' + (col.length ? '' : ' empty');
+    let off = 0;
+    col.forEach((c,i) => {
+      const el = cardEl(c); el.style.top = `calc(var(--cw) * ${off})`;
+      off += c.up ? 0.38 : 0.18;
+      if(sol.sel && sol.sel.from==='tab' && sol.sel.col===ci && i>=sol.sel.i) el.classList.add('sel');
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        if(c.up && i===col.length-1 && solDouble('t'+ci+'-'+i)){
+          sol.sel = {from:'tab', col:ci, i}; if(!solTryFound()){ sol.sel = null; solRender(); } return;
+        }
+        if(sol.sel){
+          if(sol.sel.from==='tab' && sol.sel.col===ci && sol.sel.i===i){ sol.sel = null; solRender(); return; }
+          if(solTryTab(ci)) return;
+        }
+        sol.sel = c.up ? {from:'tab', col:ci, i} : null;
+        solRender();
+      });
+      pile.appendChild(el);
+    });
+    pile.style.minHeight = `calc(var(--ch) + var(--cw) * ${off})`;
+    pile.addEventListener('click', () => { if(sol.sel && !solTryTab(ci)){ sol.sel = null; solRender(); } });
+    tab.appendChild(pile);
+  });
+  $('#sol-moves').textContent = `Movimientos: ${sol.moves}`;
+}
+$('#sol-new').addEventListener('click', solNew);
+
+/* ============ SNAKE ============ */
+const G = 20, CELL = 20;
+const snk = { body:[], dir:{x:1,y:0}, next:{x:1,y:0}, food:null, score:0, best:0, timer:null, running:false, paused:false, over:false };
+function snkInit(){
+  snk.best = parseInt(store('snake-best')||'0',10) || 0;
+  $('#snk-best').textContent = snk.best;
+  snkReset(); snkDraw();
+}
+function snkReset(){
+  snk.body = [{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+  snk.dir = {x:1,y:0}; snk.next = {x:1,y:0};
+  snk.score = 0; snk.over = false; snk.paused = false;
+  $('#snk-score').textContent = 0;
+  snkFood();
+}
+function snkFood(){
+  let p; do { p = {x:Math.floor(Math.random()*G), y:Math.floor(Math.random()*G)}; }
+  while(snk.body.some(s => s.x===p.x && s.y===p.y));
+  snk.food = p;
+}
+function snkSpeed(){ return Math.max(70, 130 - Math.floor(snk.score/5)*6); }
+function snkLoop(){
+  clearTimeout(snk.timer);
+  if(!snk.running || snk.paused) return;
+  snk.timer = setTimeout(() => { snkStep(); snkLoop(); }, snkSpeed());
+}
+function snkStart(){
+  if(snk.over || !snk.running) snkReset();
+  snk.running = true; snk.paused = false; snkLoop(); snkDraw();
+}
+function snkPause(force){
+  if(!snk.running || snk.over) return;
+  snk.paused = force===true ? true : !snk.paused;
+  if(snk.paused) clearTimeout(snk.timer); else snkLoop();
+  snkDraw();
+}
+function snkStep(){
+  snk.dir = snk.next;
+  const h = {x:snk.body[0].x+snk.dir.x, y:snk.body[0].y+snk.dir.y};
+  const eating = h.x===snk.food.x && h.y===snk.food.y;
+  const body = eating ? snk.body : snk.body.slice(0,-1);
+  if(h.x<0 || h.y<0 || h.x>=G || h.y>=G || body.some(s => s.x===h.x && s.y===h.y)){
+    snk.over = true; snk.running = false;
+    if(snk.score > snk.best){ snk.best = snk.score; store('snake-best', String(snk.best)); $('#snk-best').textContent = snk.best; }
+    snkDraw(); return;
+  }
+  snk.body.unshift(h);
+  if(eating){ snk.score++; $('#snk-score').textContent = snk.score; snkFood(); } else snk.body.pop();
+  snkDraw();
+}
+function snkTurn(d){
+  const v = {up:{x:0,y:-1}, down:{x:0,y:1}, left:{x:-1,y:0}, right:{x:1,y:0}}[d];
+  if(v.x === -snk.dir.x && v.y === -snk.dir.y) return;
+  snk.next = v;
+  if(!snk.running || snk.over) snkStart();
+}
+function snkDraw(){
+  const cv = $('#snk-canvas'), ctx = cv.getContext('2d');
+  const css = getComputedStyle(document.documentElement);
+  const col = n => css.getPropertyValue(n).trim();
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle = col('--card'); ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle = col('--line'); ctx.globalAlpha = .35; ctx.lineWidth = 1;
+  for(let i=1;i<G;i++){ ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,cv.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(cv.width,i*CELL); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  if(snk.food){ ctx.fillStyle = col('--red'); ctx.beginPath(); ctx.arc(snk.food.x*CELL+CELL/2, snk.food.y*CELL+CELL/2, CELL*.36, 0, Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = col('--accent');
+  snk.body.forEach((s,i) => {
+    ctx.globalAlpha = i===0 ? 1 : .85;
+    ctx.beginPath(); ctx.roundRect(s.x*CELL+1, s.y*CELL+1, CELL-2, CELL-2, 5); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  let text = null;
+  if(snk.over) text = 'Fin del juego · pulsa Jugar';
+  else if(snk.paused) text = 'Pausa';
+  else if(!snk.running) text = 'Pulsa Jugar o una flecha';
+  if(text){
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0,cv.height/2-26,cv.width,52);
+    ctx.fillStyle = '#fff'; ctx.font = '600 18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, cv.width/2, cv.height/2);
+  }
+}
+$('#snk-start').addEventListener('click', snkStart);
+$('#snk-pause').addEventListener('click', () => snkPause());
+$$('.dpad button').forEach(b => b.addEventListener('click', () => snkTurn(b.dataset.d)));
+let touch0 = null;
+$('#snk-canvas').addEventListener('touchstart', e => { const t = e.touches[0]; touch0 = {x:t.clientX, y:t.clientY}; }, {passive:true});
+$('#snk-canvas').addEventListener('touchend', e => {
+  if(!touch0) return;
+  const t = e.changedTouches[0], dx = t.clientX-touch0.x, dy = t.clientY-touch0.y; touch0 = null;
+  if(Math.max(Math.abs(dx),Math.abs(dy)) < 20) return;
+  snkTurn(Math.abs(dx) > Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
+});
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if(games.snake) snkDraw(); });
+
+/* ============ Teclado global ============ */
+document.addEventListener('keydown', e => {
+  if(currentTab === 'snake'){
+    const map = {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+    if(map[e.key]){ e.preventDefault(); snkTurn(map[e.key]); }
+    else if(e.key === ' '){ e.preventDefault(); if(snk.running) snkPause(); else snkStart(); }
+  } else if(currentTab === 'sudoku'){
+    if(e.key >= '1' && e.key <= '9') sdkSet(+e.key);
+    else if(['Backspace','Delete','0'].includes(e.key)) sdkSet(0);
+    else if(sdk.sel >= 0){
+      const m = {ArrowUp:-9, ArrowDown:9, ArrowLeft:-1, ArrowRight:1}[e.key];
+      if(m){ e.preventDefault(); const n = sdk.sel + m; if(n>=0 && n<81 && !(m===1 && sdk.sel%9===8) && !(m===-1 && sdk.sel%9===0)){ sdk.sel = n; sdkPaint(); } }
+    }
+  }
+});
+
+/* ============ Inicio ============ */
+show('sudoku');
+</script>
 </body>
 </html>
