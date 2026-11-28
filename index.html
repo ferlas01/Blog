@@ -89,6 +89,45 @@ section[hidden]{display:none}
 .dpad .up{grid-column:2}
 .dpad .lf{grid-row:2;grid-column:1}.dpad .dn{grid-row:2;grid-column:2}.dpad .rt{grid-row:2;grid-column:3}
 @media (hover:hover) and (pointer:fine){.dpad{display:none}}
+
+/* Wordle */
+.wdl{display:flex;flex-direction:column;align-items:center;gap:12px}
+#wdl-board{display:grid;gap:6px}
+.wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wt{width:clamp(44px,13vw,58px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;border:2px solid var(--line);border-radius:6px;background:var(--card)}
+.wt.fill{border-color:var(--muted)}
+.wt.c,.wk.c{background:var(--good);border-color:var(--good);color:var(--bg)}
+.wt.p,.wk.p{background:#c9a227;border-color:#c9a227;color:#1b1c1e}
+.wt.a,.wk.a{background:var(--muted);border-color:var(--muted);color:var(--bg)}
+#wdl-kb{display:flex;flex-direction:column;gap:6px;align-items:center}
+.krow{display:flex;gap:4px}
+.wk{min-width:clamp(26px,7.4vw,40px);height:48px;padding:0 6px;border-radius:6px;font-size:.85rem;font-weight:600}
+
+/* 2048 */
+.g48{display:flex;flex-direction:column;align-items:center;gap:12px}
+#g48-board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(92vw,360px);aspect-ratio:1;padding:8px;background:var(--line);border-radius:10px;touch-action:none}
+.tile{display:flex;align-items:center;justify-content:center;border-radius:6px;font-weight:700;font-size:clamp(1.2rem,6vw,1.8rem);background:var(--card)}
+
+/* Tres en raya */
+#ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(80vw,300px);margin:0 auto}
+.tc{aspect-ratio:1;font-size:clamp(2rem,12vw,3rem);font-weight:300;border-radius:12px;padding:0}
+.tc.x{color:var(--accent)} .tc.o{color:var(--red)}
+.tc.win{background:var(--accent-soft);border-color:var(--accent)}
+
+/* Memory */
+#mem-grid{display:grid;gap:8px;width:min(92vw,420px);margin:0 auto}
+.mcard{aspect-ratio:1;border-radius:10px;font-size:clamp(1.4rem,7vw,2.2rem);padding:0;background:repeating-linear-gradient(45deg,var(--accent),var(--accent) 4px,color-mix(in srgb,var(--accent) 80%,#000) 4px,color-mix(in srgb,var(--accent) 80%,#000) 8px);border-color:var(--accent)}
+.mcard.up{background:var(--card);border-color:var(--line)}
+.mcard.done{background:var(--accent-soft);border-color:var(--accent);opacity:.85}
+
+/* Simón */
+#sim-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(80vw,320px);margin:0 auto}
+.sp{aspect-ratio:1;border:none;padding:0;opacity:.5;transition:opacity .08s,transform .08s}
+.sp:nth-child(1){background:#3f9b6a;border-radius:100% 8px 8px 8px}
+.sp:nth-child(2){background:#c0493b;border-radius:8px 100% 8px 8px}
+.sp:nth-child(3){background:#d9a93b;border-radius:8px 8px 8px 100%}
+.sp:nth-child(4){background:#4a78b5;border-radius:8px 8px 100% 8px}
+.sp.lit{opacity:1;transform:scale(.97);filter:brightness(1.25)}
 </style>
 </head>
 <body>
@@ -99,6 +138,11 @@ section[hidden]{display:none}
     <button data-tab="crossword">Crucigrama</button>
     <button data-tab="solitaire">Solitario</button>
     <button data-tab="snake">Snake</button>
+    <button data-tab="wordle">Wordle</button>
+    <button data-tab="g2048">2048</button>
+    <button data-tab="tictactoe">Tres en raya</button>
+    <button data-tab="memory">Memory</button>
+    <button data-tab="simon">Simón</button>
     <button id="random-btn" title="Abrir un juego al azar">🎲 Sorpréndeme</button>
   </nav>
 </header>
@@ -162,6 +206,71 @@ section[hidden]{display:none}
       <p class="hint">Flechas o WASD para moverte, espacio para pausar. En móvil, desliza sobre el tablero.</p>
     </div>
   </section>
+  <!-- WORDLE -->
+  <section id="wordle" hidden>
+    <div class="toolbar"><button id="wdl-new">Nueva palabra</button></div>
+    <div class="wdl">
+      <div id="wdl-board"></div>
+      <div class="msg" id="wdl-msg"></div>
+      <div id="wdl-kb"></div>
+    </div>
+    <p class="hint">Adivina la palabra de 5 letras en 6 intentos. Verde: letra bien colocada. Dorado: está, pero en otra posición. Gris: no está. Se acepta cualquier combinación de 5 letras.</p>
+  </section>
+
+  <!-- 2048 -->
+  <section id="g2048" hidden>
+    <div class="g48">
+      <div class="snk-score"><span>Puntos: <b id="g48-score">0</b></span><span>Récord: <b id="g48-best">0</b></span></div>
+      <div class="toolbar" style="margin:0"><button id="g48-new">Nueva partida</button></div>
+      <div id="g48-board"></div>
+      <div class="msg" id="g48-msg"></div>
+    </div>
+    <p class="hint">Flechas o WASD (o desliza el dedo) para mover las fichas. Dos fichas iguales se fusionan. ¡Llega a 2048!</p>
+  </section>
+
+  <!-- TRES EN RAYA -->
+  <section id="tictactoe" hidden>
+    <div class="toolbar">
+      <select id="ttt-diff">
+        <option value="easy">Fácil</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hard">Imposible</option>
+      </select>
+      <select id="ttt-first">
+        <option value="you">Empiezas tú</option>
+        <option value="cpu">Empieza la máquina</option>
+      </select>
+      <button id="ttt-new">Nueva partida</button>
+    </div>
+    <div id="ttt-board"></div>
+    <div class="msg" id="ttt-msg"></div>
+    <p class="hint" id="ttt-score"></p>
+  </section>
+
+  <!-- MEMORY -->
+  <section id="memory" hidden>
+    <div class="toolbar">
+      <select id="mem-size">
+        <option value="12">Fácil (12 cartas)</option>
+        <option value="16" selected>Media (16 cartas)</option>
+        <option value="24">Difícil (24 cartas)</option>
+      </select>
+      <button id="mem-new">Nueva partida</button>
+      <span id="mem-moves" style="color:var(--muted)"></span>
+    </div>
+    <div id="mem-grid"></div>
+    <div class="msg" id="mem-msg"></div>
+    <p class="hint">Da la vuelta a dos cartas por turno y encuentra todas las parejas con el menor número de intentos.</p>
+  </section>
+
+  <!-- SIMÓN -->
+  <section id="simon" hidden>
+    <div class="toolbar"><button id="sim-start">Empezar</button></div>
+    <div id="sim-board"></div>
+    <div class="msg" id="sim-msg"></div>
+    <div class="snk-score" style="justify-content:center"><span>Ronda: <b id="sim-round">0</b></span><span>Récord: <b id="sim-best">0</b></span></div>
+    <p class="hint">Observa la secuencia de luces y sonidos y repítela. Cada ronda añade un paso más.</p>
+  </section>
 </main>
 
 <script>
@@ -173,16 +282,21 @@ function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); loca
 /* ============ Navegación ============ */
 const games = {};
 let currentTab = 'sudoku';
+const TABS = ['sudoku','crossword','solitaire','snake','wordle','g2048','tictactoe','memory','simon'];
 function show(name){
   currentTab = name;
   $$('#nav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  ['sudoku','crossword','solitaire','snake'].forEach(id => { $('#'+id).hidden = id !== name; });
-  if(!games[name]){ games[name] = true; ({sudoku:sdkNew, crossword:cwNew, solitaire:solNew, snake:snkInit})[name](); }
+  TABS.forEach(id => { $('#'+id).hidden = id !== name; });
+  if(!games[name]){
+    games[name] = true;
+    ({sudoku:sdkNew, crossword:cwNew, solitaire:solNew, snake:snkInit, wordle:wdlInit, g2048:g48Init, tictactoe:tttInit, memory:memNew, simon:simInit})[name]();
+  }
   if(name !== 'snake') snkPause(true);
+  if(name !== 'simon') simStop();
 }
 $$('#nav [data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
 $('#random-btn').addEventListener('click', () => {
-  const others = ['sudoku','crossword','solitaire','snake'].filter(t => t !== currentTab);
+  const others = TABS.filter(t => t !== currentTab);
   show(others[Math.floor(Math.random()*others.length)]);
 });
 
@@ -609,7 +723,7 @@ function snkPause(force){
   snkDraw();
 }
 function snkStep(){
-  snk.dir = snk.next;
+  snk.dir = snk.next; snk.tick = (snk.tick||0) + 1;
   const h = {x:snk.body[0].x+snk.dir.x, y:snk.body[0].y+snk.dir.y};
   const eating = h.x===snk.food.x && h.y===snk.food.y;
   const body = eating ? snk.body : snk.body.slice(0,-1);
@@ -628,22 +742,67 @@ function snkTurn(d){
   snk.next = v;
   if(!snk.running || snk.over) snkStart();
 }
+function snkDrawApple(ctx){
+  const cx = snk.food.x*CELL+CELL/2, cy = snk.food.y*CELL+CELL/2+1;
+  ctx.fillStyle = '#d6372b'; ctx.beginPath(); ctx.arc(cx, cy, CELL*.37, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.arc(cx+CELL*.1, cy+CELL*.1, CELL*.25, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(cx-CELL*.13, cy-CELL*.13, CELL*.09, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy-CELL*.3); ctx.lineTo(cx+2, cy-CELL*.5); ctx.stroke();
+  ctx.fillStyle = '#5fa35a'; ctx.beginPath(); ctx.ellipse(cx+CELL*.2, cy-CELL*.4, CELL*.15, CELL*.07, -.5, 0, Math.PI*2); ctx.fill();
+}
+function snkDrawSnake(ctx, color){
+  const b = snk.body, n = b.length;
+  const ctr = s => [s.x*CELL+CELL/2, s.y*CELL+CELL/2];
+  // Cuerpo: de la cola a la cabeza, más fino hacia la cola
+  for(let i=n-1;i>=1;i--){
+    const t = n>2 ? i/(n-1) : 0;
+    const size = CELL*(0.92 - 0.42*t);
+    const [x,y] = ctr(b[i]), [px,py] = ctr(b[i-1]);
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.roundRect(Math.min(x,px)-size/2, Math.min(y,py)-size/2, Math.abs(x-px)+size, Math.abs(y-py)+size, size*.35); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x-size/2, y-size/2, size, size, size*.35); ctx.fill();
+    // Oscurece hacia la cola
+    ctx.fillStyle = `rgba(0,0,0,${t*.3})`;
+    ctx.beginPath(); ctx.roundRect(x-size/2, y-size/2, size, size, size*.35); ctx.fill();
+    // Escamas: manchas alternas claras y oscuras
+    ctx.fillStyle = i%2 ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.2)';
+    ctx.beginPath(); ctx.roundRect(x-size*.27, y-size*.27, size*.54, size*.54, size*.15); ctx.fill();
+  }
+  // Punta de la cola
+  if(n>1){
+    const [x,y] = ctr(b[n-1]);
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(x, y, CELL*.18, 0, Math.PI*2); ctx.fill();
+  }
+  // Cabeza: más grande, más oscura, con ojos y lengua
+  const [hx,hy] = ctr(b[0]), d = snk.dir, p = {x:-d.y, y:d.x}, hs = CELL*1.02;
+  if((snk.tick||0)%4 < 2 && !snk.over){
+    ctx.strokeStyle = '#d6372b'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    const bx = hx+d.x*CELL*.5, by = hy+d.y*CELL*.5, tx = hx+d.x*CELL*.85, ty = hy+d.y*CELL*.85;
+    ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(tx,ty);
+    ctx.moveTo(tx,ty); ctx.lineTo(tx+d.x*3+p.x*3, ty+d.y*3+p.y*3);
+    ctx.moveTo(tx,ty); ctx.lineTo(tx+d.x*3-p.x*3, ty+d.y*3-p.y*3); ctx.stroke();
+  }
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(hx-hs/2, hy-hs/2, hs, hs, hs*.42); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.roundRect(hx-hs/2, hy-hs/2, hs, hs, hs*.42); ctx.fill();
+  for(const side of [-1,1]){
+    const ex = hx+d.x*CELL*.12+p.x*side*CELL*.22, ey = hy+d.y*CELL*.12+p.y*side*CELL*.22;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex,ey,CELL*.17,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex+d.x*CELL*.05, ey+d.y*CELL*.05, CELL*.085, 0, Math.PI*2); ctx.fill();
+  }
+}
 function snkDraw(){
   const cv = $('#snk-canvas'), ctx = cv.getContext('2d');
   const css = getComputedStyle(document.documentElement);
   const col = n => css.getPropertyValue(n).trim();
   ctx.clearRect(0,0,cv.width,cv.height);
   ctx.fillStyle = col('--card'); ctx.fillRect(0,0,cv.width,cv.height);
-  ctx.strokeStyle = col('--line'); ctx.globalAlpha = .35; ctx.lineWidth = 1;
-  for(let i=1;i<G;i++){ ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,cv.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(cv.width,i*CELL); ctx.stroke(); }
+  // Tablero de ajedrez muy sutil
+  ctx.fillStyle = col('--accent'); ctx.globalAlpha = .08;
+  for(let y=0;y<G;y++) for(let x=0;x<G;x++) if((x+y)%2) ctx.fillRect(x*CELL,y*CELL,CELL,CELL);
   ctx.globalAlpha = 1;
-  if(snk.food){ ctx.fillStyle = col('--red'); ctx.beginPath(); ctx.arc(snk.food.x*CELL+CELL/2, snk.food.y*CELL+CELL/2, CELL*.36, 0, Math.PI*2); ctx.fill(); }
-  ctx.fillStyle = col('--accent');
-  snk.body.forEach((s,i) => {
-    ctx.globalAlpha = i===0 ? 1 : .85;
-    ctx.beginPath(); ctx.roundRect(s.x*CELL+1, s.y*CELL+1, CELL-2, CELL-2, 5); ctx.fill();
-  });
-  ctx.globalAlpha = 1;
+  if(snk.food) snkDrawApple(ctx);
+  snkDrawSnake(ctx, col('--accent'));
   let text = null;
   if(snk.over) text = 'Fin del juego · pulsa Jugar';
   else if(snk.paused) text = 'Pausa';
@@ -667,12 +826,350 @@ $('#snk-canvas').addEventListener('touchend', e => {
 });
 if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if(games.snake) snkDraw(); });
 
+/* ============ WORDLE ============ */
+const WDL_WORDS = ('ABEJA ABRIL ACTOR AHORA AMIGO ARBOL AVION BARCO BESAR BLUSA BOLSA BORDE BRAZO BUENO BURRO CABLE CALLE CAMPO CANTO CARNE CARTA CERCA CIELO CINCO CLASE COMER CORTO COSAS DEDOS DISCO DULCE ENERO FALDA FELIZ FIRMA FRUTA FUEGO FUERA GENTE GLOBO GORRO GRADO GRAVE HABLA HIELO HOJAS HOTEL HUEVO IDEAS JUEGO JUNIO JUNTO LAPIZ LARGO LECHE LETRA LIBRE LINEA LLAVE LLENO LUGAR LUNES MADRE MANOS MARZO MEDIO MESAS METRO MISMO MONTE MUJER MUNDO MUSEO NADAR NEGRO NOCHE NUBES NUEVO PALMA PANES PAPEL PARED PASEO PECES PERLA PIANO PLATO PLAYA PLAZA POBRE POLLO PRIMO PUNTO QUESO RADIO RAMAS RATON RELOJ RISAS ROBOT RUBIO SALIR SALSA SELVA SILLA SOBRE SUELO TARDE TAZAS TECHO TENIS TERCO TIGRE TINTA TIRAR TORRE TRAJE TRIGO TRUCO TURNO UNIDO VALLE VAPOR VELAS VERDE VIAJE VIDAS VIEJO VIRUS VISTA VOLAR ZORRO ZONAS').split(' ').filter(w => w.length === 5);
+const wdl = { ans:'', guesses:[], cur:'', over:false, keys:{} };
+function wdlInit(){
+  const kb = $('#wdl-kb');
+  [['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Z','X','C','V','B','N','M','⌫']].forEach(row => {
+    const r = document.createElement('div'); r.className = 'krow';
+    row.forEach(k => {
+      const b = document.createElement('button'); b.className = 'wk'; b.textContent = k === 'ENTER' ? 'Enviar' : k; b.dataset.k = k;
+      b.addEventListener('click', () => wdlPress(k)); r.appendChild(b);
+    });
+    kb.appendChild(r);
+  });
+  $('#wdl-new').addEventListener('click', wdlNew);
+  wdlNew();
+}
+function wdlEval(g, a){
+  const res = Array(5).fill('a'), cnt = {};
+  for(let i=0;i<5;i++){ if(g[i]===a[i]) res[i] = 'c'; else cnt[a[i]] = (cnt[a[i]]||0) + 1; }
+  for(let i=0;i<5;i++){ if(res[i]==='c') continue; if(cnt[g[i]] > 0){ res[i] = 'p'; cnt[g[i]]--; } }
+  return res;
+}
+function wdlNew(){
+  wdl.ans = WDL_WORDS[Math.floor(Math.random()*WDL_WORDS.length)];
+  wdl.guesses = []; wdl.cur = ''; wdl.over = false; wdl.keys = {};
+  $('#wdl-msg').textContent = ''; wdlRender();
+}
+function wdlRender(){
+  const b = $('#wdl-board'); b.innerHTML = '';
+  for(let r=0;r<6;r++){
+    const row = document.createElement('div'); row.className = 'wrow';
+    const g = wdl.guesses[r], res = g ? wdlEval(g, wdl.ans) : null;
+    for(let i=0;i<5;i++){
+      const t = document.createElement('div'); t.className = 'wt';
+      if(g){ t.textContent = g[i]; t.classList.add(res[i]); }
+      else if(r === wdl.guesses.length && wdl.cur[i]){ t.textContent = wdl.cur[i]; t.classList.add('fill'); }
+      row.appendChild(t);
+    }
+    b.appendChild(row);
+  }
+  $$('#wdl-kb .wk').forEach(k => { k.classList.remove('c','p','a'); const s = wdl.keys[k.dataset.k]; if(s) k.classList.add(s); });
+}
+function wdlPress(k){
+  if(wdl.over) return;
+  const msg = $('#wdl-msg'); msg.textContent = '';
+  if(k === 'ENTER'){
+    if(wdl.cur.length < 5){ msg.textContent = 'Faltan letras'; return; }
+    const g = wdl.cur, res = wdlEval(g, wdl.ans), rank = {c:3,p:2,a:1};
+    wdl.guesses.push(g); wdl.cur = '';
+    for(let i=0;i<5;i++){ const old = wdl.keys[g[i]]; if(!old || rank[res[i]] > rank[old]) wdl.keys[g[i]] = res[i]; }
+    if(g === wdl.ans){ wdl.over = true; msg.textContent = '¡Correcto! 🎉'; }
+    else if(wdl.guesses.length === 6){ wdl.over = true; msg.style.color = ''; msg.textContent = 'La palabra era ' + wdl.ans; }
+  } else if(k === '⌫'){ wdl.cur = wdl.cur.slice(0,-1); }
+  else if(/^[A-Z]$/.test(k) && wdl.cur.length < 5){ wdl.cur += k; }
+  wdlRender();
+}
+function wdlKeyEvent(e){
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === 'Enter'){ e.preventDefault(); wdlPress('ENTER'); }
+  else if(e.key === 'Backspace'){ wdlPress('⌫'); }
+  else if(e.key.length === 1 && /[a-zA-Z]/.test(e.key)) wdlPress(e.key.toUpperCase());
+}
+
+/* ============ 2048 ============ */
+const g48 = { b:[], score:0, best:0, over:false, won:false };
+function g48Init(){
+  $('#g48-new').addEventListener('click', g48New);
+  let t0 = null; const bd = $('#g48-board');
+  bd.addEventListener('touchstart', e => { const t = e.touches[0]; t0 = {x:t.clientX, y:t.clientY}; }, {passive:true});
+  bd.addEventListener('touchend', e => {
+    if(!t0) return;
+    const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y; t0 = null;
+    if(Math.max(Math.abs(dx),Math.abs(dy)) < 24) return;
+    g48Move(Math.abs(dx) > Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
+  });
+  g48New();
+}
+function g48New(){
+  g48.b = Array.from({length:4}, () => Array(4).fill(0));
+  g48.score = 0; g48.over = false; g48.won = false;
+  g48.best = parseInt(store('g2048-best')||'0',10) || 0;
+  g48Add(); g48Add();
+  $('#g48-msg').textContent = ''; g48Render();
+}
+function g48Add(){
+  const e = [];
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++) if(!g48.b[r][c]) e.push([r,c]);
+  if(!e.length) return;
+  const [r,c] = e[Math.floor(Math.random()*e.length)];
+  g48.b[r][c] = Math.random() < .9 ? 2 : 4;
+}
+function g48Line(line){
+  const nz = line.filter(v => v), out = []; let gained = 0;
+  for(let i=0;i<nz.length;i++){
+    if(nz[i] === nz[i+1]){ out.push(nz[i]*2); gained += nz[i]*2; i++; } else out.push(nz[i]);
+  }
+  while(out.length < 4) out.push(0);
+  return {out, gained};
+}
+function g48Can(){
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+    const v = g48.b[r][c];
+    if(!v) return true;
+    if(c<3 && v === g48.b[r][c+1]) return true;
+    if(r<3 && v === g48.b[r+1][c]) return true;
+  }
+  return false;
+}
+function g48Move(dir){
+  if(g48.over) return;
+  const horiz = dir === 'left' || dir === 'right', rev = dir === 'right' || dir === 'down';
+  let moved = false, gained = 0;
+  for(let k=0;k<4;k++){
+    let line = horiz ? g48.b[k].slice() : g48.b.map(r => r[k]);
+    if(rev) line.reverse();
+    const res = g48Line(line); gained += res.gained;
+    const out = res.out; if(rev) out.reverse();
+    for(let i=0;i<4;i++){
+      const r = horiz ? k : i, c = horiz ? i : k;
+      if(g48.b[r][c] !== out[i]){ moved = true; g48.b[r][c] = out[i]; }
+    }
+  }
+  if(!moved) return;
+  g48.score += gained;
+  if(g48.score > g48.best){ g48.best = g48.score; store('g2048-best', String(g48.best)); }
+  g48Add();
+  if(!g48.won && g48.b.some(r => r.some(v => v >= 2048))){ g48.won = true; $('#g48-msg').textContent = '¡Has llegado a 2048! 🎉 Puedes seguir jugando.'; }
+  if(!g48Can()){ g48.over = true; $('#g48-msg').textContent = 'Fin del juego. No quedan movimientos.'; }
+  g48Render();
+}
+function g48Render(){
+  const bd = $('#g48-board'); bd.innerHTML = '';
+  g48.b.forEach(row => row.forEach(v => {
+    const t = document.createElement('div'); t.className = 'tile';
+    if(v){
+      const lvl = Math.log2(v);
+      t.textContent = v;
+      t.style.background = `color-mix(in srgb, var(--accent) ${Math.min(12 + lvl*8, 95)}%, var(--card))`;
+      t.style.color = lvl >= 6 ? 'var(--bg)' : 'var(--fg)';
+      if(v >= 1000) t.style.fontSize = 'clamp(1rem,5vw,1.5rem)';
+    }
+    bd.appendChild(t);
+  }));
+  $('#g48-score').textContent = g48.score; $('#g48-best').textContent = g48.best;
+}
+function g48KeyEvent(e){
+  const map = {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+  if(map[e.key]){ e.preventDefault(); g48Move(map[e.key]); }
+}
+
+/* ============ TRES EN RAYA ============ */
+const ttt = { b:Array(9).fill(''), over:false, busy:false, gen:0, line:[], score:{x:0,d:0,o:0} };
+const TTT_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function tttInit(){
+  $('#ttt-new').addEventListener('click', tttNew);
+  tttNew();
+}
+function tttWin(b){
+  for(const [x,y,z] of TTT_L) if(b[x] && b[x]===b[y] && b[x]===b[z]) return {w:b[x], line:[x,y,z]};
+  return b.every(Boolean) ? {w:'D', line:[]} : null;
+}
+function tttMinimax(b, isO, depth){
+  const r = tttWin(b);
+  if(r){ if(r.w==='O') return 10-depth; if(r.w==='X') return depth-10; return 0; }
+  let best = isO ? -99 : 99;
+  for(let i=0;i<9;i++) if(!b[i]){
+    b[i] = isO ? 'O' : 'X';
+    const s = tttMinimax(b, !isO, depth+1); b[i] = '';
+    best = isO ? Math.max(best,s) : Math.min(best,s);
+  }
+  return best;
+}
+function tttCpu(gen){
+  if(gen !== ttt.gen) return;
+  const empty = []; for(let i=0;i<9;i++) if(!ttt.b[i]) empty.push(i);
+  const lvl = $('#ttt-diff').value;
+  let move;
+  if(lvl==='easy' || (lvl==='normal' && Math.random() < .45)) move = empty[Math.floor(Math.random()*empty.length)];
+  else {
+    let best = -99, moves = [];
+    for(const i of empty){
+      ttt.b[i] = 'O'; const s = tttMinimax(ttt.b, false, 1); ttt.b[i] = '';
+      if(s > best){ best = s; moves = [i]; } else if(s === best) moves.push(i);
+    }
+    move = moves[Math.floor(Math.random()*moves.length)];
+  }
+  ttt.b[move] = 'O'; ttt.busy = false;
+  tttCheck(); tttRender();
+}
+function tttCheck(){
+  const r = tttWin(ttt.b);
+  if(!r) return false;
+  ttt.over = true; ttt.line = r.line;
+  if(r.w==='X'){ ttt.score.x++; $('#ttt-msg').textContent = '¡Has ganado! 🎉'; }
+  else if(r.w==='O'){ ttt.score.o++; $('#ttt-msg').textContent = 'Gana la máquina'; }
+  else { ttt.score.d++; $('#ttt-msg').textContent = 'Empate'; }
+  return true;
+}
+function tttNew(){
+  ttt.gen++; ttt.b = Array(9).fill(''); ttt.over = false; ttt.busy = false; ttt.line = [];
+  $('#ttt-msg').textContent = '';
+  if($('#ttt-first').value === 'cpu'){ ttt.busy = true; const g = ttt.gen; setTimeout(() => tttCpu(g), 300); }
+  tttRender();
+}
+function tttClick(i){
+  if(ttt.over || ttt.busy || ttt.b[i]) return;
+  ttt.b[i] = 'X';
+  if(tttCheck()){ tttRender(); return; }
+  ttt.busy = true; tttRender();
+  const g = ttt.gen; setTimeout(() => tttCpu(g), 300);
+}
+function tttRender(){
+  const bd = $('#ttt-board'); bd.innerHTML = '';
+  ttt.b.forEach((v,i) => {
+    const b = document.createElement('button'); b.className = 'tc' + (v ? ' ' + v.toLowerCase() : '') + (ttt.line.includes(i) ? ' win' : '');
+    b.textContent = v; b.addEventListener('click', () => tttClick(i)); bd.appendChild(b);
+  });
+  $('#ttt-score').textContent = `Tú ${ttt.score.x} · Empates ${ttt.score.d} · Máquina ${ttt.score.o}`;
+}
+
+/* ============ MEMORY ============ */
+const EMOJIS = ['🍎','🍋','🍇','🍒','🐶','🐱','🐸','🐼','🚀','⭐','🎈','🎵'];
+const mem = { cards:[], first:-1, lock:false, moves:0, pairs:0, total:0, cols:4, gen:0 };
+function memNew(){
+  if(!mem.bound){
+    mem.bound = true;
+    $('#mem-new').addEventListener('click', memNew);
+    $('#mem-size').addEventListener('change', memNew);
+  }
+  const n = +$('#mem-size').value;
+  const set = shuffle(EMOJIS.slice()).slice(0, n/2);
+  mem.cards = shuffle([...set, ...set]).map(e => ({e, up:false, done:false}));
+  mem.first = -1; mem.lock = false; mem.moves = 0; mem.pairs = 0; mem.total = n/2; mem.cols = n===24 ? 6 : 4; mem.gen++;
+  $('#mem-msg').textContent = '';
+  memRender();
+}
+function memRender(){
+  const g = $('#mem-grid'); g.style.gridTemplateColumns = `repeat(${mem.cols}, 1fr)`; g.innerHTML = '';
+  mem.cards.forEach((c,i) => {
+    const b = document.createElement('button');
+    b.className = 'mcard' + (c.up || c.done ? ' up' : '') + (c.done ? ' done' : '');
+    b.textContent = (c.up || c.done) ? c.e : '';
+    b.addEventListener('click', () => memClick(i)); g.appendChild(b);
+  });
+  $('#mem-moves').textContent = `Intentos: ${mem.moves}`;
+}
+function memClick(i){
+  const c = mem.cards[i];
+  if(mem.lock || c.up || c.done) return;
+  c.up = true;
+  if(mem.first === -1){ mem.first = i; memRender(); return; }
+  mem.moves++;
+  const a = mem.cards[mem.first];
+  if(a.e === c.e){
+    a.done = c.done = true; a.up = c.up = false; mem.pairs++; mem.first = -1; memRender();
+    if(mem.pairs === mem.total) $('#mem-msg').textContent = `¡Completado en ${mem.moves} intentos! 🎉`;
+  } else {
+    mem.lock = true; memRender();
+    const g = mem.gen;
+    setTimeout(() => { if(g !== mem.gen) return; a.up = c.up = false; mem.first = -1; mem.lock = false; memRender(); }, 800);
+  }
+}
+
+/* ============ SIMÓN ============ */
+const sim = { seq:[], pos:0, state:'idle', token:0, best:0, ctx:null };
+const SIM_F = [329.63, 261.63, 220, 164.81];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function simInit(){
+  sim.best = parseInt(store('simon-best')||'0',10) || 0; $('#sim-best').textContent = sim.best;
+  const bd = $('#sim-board');
+  for(let i=0;i<4;i++){ const b = document.createElement('button'); b.className = 'sp'; b.addEventListener('click', () => simPress(i)); bd.appendChild(b); }
+  $('#sim-start').addEventListener('click', simStart);
+}
+function simTone(i, dur, freq){
+  try{
+    if(!sim.ctx) sim.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const c = sim.ctx; if(c.state === 'suspended') c.resume();
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = freq ? 'sawtooth' : 'sine'; o.frequency.value = freq || SIM_F[i];
+    g.gain.setValueAtTime(.0001, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.2, c.currentTime + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + dur/1000);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + dur/1000 + .05);
+  }catch(e){}
+}
+async function simFlash(i, dur){
+  const pad = $$('#sim-board .sp')[i];
+  pad.classList.add('lit'); simTone(i, dur);
+  await sleep(dur); pad.classList.remove('lit');
+}
+function simStop(){
+  sim.token++; sim.state = 'idle';
+  $$('#sim-board .sp').forEach(p => p.classList.remove('lit'));
+}
+async function simStart(){
+  simStop();
+  const t = sim.token;
+  sim.seq = []; $('#sim-round').textContent = 0; $('#sim-msg').textContent = '';
+  await simNext(t);
+}
+async function simNext(t){
+  sim.seq.push(Math.floor(Math.random()*4));
+  sim.state = 'showing'; sim.pos = 0;
+  $('#sim-msg').textContent = 'Mira…';
+  await sleep(600);
+  const dur = Math.max(250, 550 - sim.seq.length*25);
+  for(const i of sim.seq){
+    if(t !== sim.token) return;
+    await simFlash(i, dur);
+    await sleep(150);
+  }
+  if(t !== sim.token) return;
+  sim.state = 'input'; $('#sim-msg').textContent = 'Tu turno';
+}
+function simPress(i){
+  if(sim.state !== 'input') return;
+  simFlash(i, 200);
+  if(i !== sim.seq[sim.pos]){
+    sim.state = 'over';
+    simTone(0, 600, 90);
+    const score = sim.seq.length - 1;
+    if(score > sim.best){ sim.best = score; store('simon-best', String(score)); $('#sim-best').textContent = score; }
+    $('#sim-msg').textContent = `¡Fallaste! Llegaste a la ronda ${score}.`;
+    return;
+  }
+  sim.pos++;
+  if(sim.pos === sim.seq.length){
+    sim.state = 'wait';
+    $('#sim-round').textContent = sim.seq.length;
+    const t = sim.token;
+    sleep(700).then(() => { if(t === sim.token) simNext(t); });
+  }
+}
+
 /* ============ Teclado global ============ */
 document.addEventListener('keydown', e => {
   if(currentTab === 'snake'){
     const map = {ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
     if(map[e.key]){ e.preventDefault(); snkTurn(map[e.key]); }
     else if(e.key === ' '){ e.preventDefault(); if(snk.running) snkPause(); else snkStart(); }
+  } else if(currentTab === 'wordle'){
+    wdlKeyEvent(e);
+  } else if(currentTab === 'g2048'){
+    g48KeyEvent(e);
   } else if(currentTab === 'sudoku'){
     if(e.key >= '1' && e.key <= '9') sdkSet(+e.key);
     else if(['Backspace','Delete','0'].includes(e.key)) sdkSet(0);
